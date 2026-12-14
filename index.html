@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Footprints — Keyword Flashcards (Grade 7)</title>
+<meta name="claude:search" content="An interactive flashcard deck of 15 keywords from a Grade 7 Computer Science chapter on digital footprints. Students flip each card to see a term's meaning, move through or shuffle the deck, and watch a trail of footprints fill in as they open cards. Tide-blue page with pale and marigold cards; a revision tool similar to study flashcards.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tide:#13505B; --deep:#0D3A42; --foam:#E6F2EF; --sand:#D9C7A7; --wet:#B8A27D; --marigold:#F2B134; --ink:#12313A;
+    --r:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--foam); font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+    background:
+      radial-gradient(120% 60% at 50% 120%, var(--wet) 0 38%, transparent 38.2%),
+      linear-gradient(180deg,var(--tide) 0%, var(--deep) 100%);
+    display:flex; flex-direction:column; align-items:center; padding:28px 16px 40px;
+  }
+  header{max-width:760px; width:100%; text-align:left}
+  h1{font-family:"Baloo 2",sans-serif; font-weight:800; font-size:clamp(2rem,6vw,3.4rem); line-height:1; margin:0 0 6px; letter-spacing:-.01em}
+  .sub{margin:0; opacity:.85; font-size:1.02rem; max-width:60ch}
+  .walk{display:flex; gap:10px; margin:14px 0 4px; height:26px}
+  .walk svg{width:18px; height:26px; fill:var(--sand); opacity:0}
+  .walk svg:nth-child(even){transform:translateY(8px) scaleX(-1)}
+  @keyframes step{to{opacity:.9}}
+  .walk svg{animation:step .35s ease forwards}
+  main{width:100%; max-width:760px; margin-top:22px}
+  .stage{perspective:1400px}
+  .card{
+    position:relative; width:100%; aspect-ratio:16/10; min-height:280px; border:0; padding:0; background:none; cursor:pointer;
+    transform-style:preserve-3d; transition:transform .6s cubic-bezier(.2,.7,.2,1); border-radius:var(--r);
+  }
+  .card.flipped{transform:rotateY(180deg)}
+  .card:focus-visible{outline:4px solid var(--marigold); outline-offset:6px}
+  .face{
+    position:absolute; inset:0; border-radius:var(--r); backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    display:flex; flex-direction:column; justify-content:center; padding:clamp(22px,5vw,48px); text-align:left;
+  }
+  .front{background:var(--foam); color:var(--ink); box-shadow:0 18px 0 -6px var(--sand), 0 24px 40px rgba(5,30,35,.35)}
+  .front .print{position:absolute; right:clamp(16px,4vw,36px); bottom:clamp(14px,3vw,28px); width:clamp(54px,10vw,84px); fill:var(--tide); opacity:.14}
+  .front .count{font-family:"Baloo 2","Trebuchet MS",sans-serif; font-weight:700; color:var(--tide); font-size:1rem; margin-bottom:6px}
+  .front .term{font-family:"Baloo 2","Trebuchet MS",sans-serif; font-weight:800; font-size:clamp(2rem,6.5vw,3.6rem); line-height:1.02; margin:0; max-width:14ch}
+  .front .hint{margin-top:18px; font-size:.95rem; color:#3c5d64}
+  .back{background:var(--marigold); color:var(--ink); transform:rotateY(180deg); box-shadow:0 18px 0 -6px var(--wet), 0 24px 40px rgba(5,30,35,.35)}
+  .back .term-sm{font-family:"Baloo 2","Trebuchet MS",sans-serif; font-weight:700; font-size:1.15rem; margin-bottom:10px}
+  .back .def{font-size:clamp(1.1rem,2.8vw,1.45rem); line-height:1.5; margin:0; max-width:52ch}
+  .controls{display:flex; flex-wrap:wrap; gap:10px; margin-top:34px; align-items:center}
+  button.ctl{
+    font:700 1rem "Baloo 2","Trebuchet MS",sans-serif; padding:10px 18px 8px; border-radius:999px; border:2px solid var(--foam);
+    background:transparent; color:var(--foam); cursor:pointer;
+  }
+  button.ctl.primary{background:var(--foam); color:var(--ink)}
+  button.ctl:hover{background:rgba(230,242,239,.15)}
+  button.ctl.primary:hover{background:#fff}
+  button.ctl:focus-visible, .trail button:focus-visible{outline:3px solid var(--marigold); outline-offset:3px}
+  .progress{margin-left:auto; font-family:"Baloo 2","Trebuchet MS",sans-serif; font-weight:700; font-size:1.05rem}
+  .trail{display:flex; flex-wrap:wrap; gap:6px 8px; margin-top:22px; padding:12px 14px; border-radius:16px; background:rgba(13,58,66,.45)}
+  .trail-label{width:100%; font-size:.9rem; opacity:.85; margin-bottom:2px}
+  .trail button{width:30px; height:38px; padding:0; border:0; background:none; cursor:pointer; border-radius:8px}
+  .trail svg{width:20px; height:30px; fill:none; stroke:var(--sand); stroke-width:1.6}
+  .trail button:nth-child(odd) svg{transform:translateY(5px) scaleX(-1)}
+  .trail button.seen svg{fill:var(--sand)}
+  .trail button.current svg{fill:var(--marigold); stroke:var(--marigold)}
+  .keys{margin-top:14px; font-size:.88rem; opacity:.8}
+  kbd{font-family:inherit; background:rgba(230,242,239,.15); border-radius:5px; padding:1px 6px}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+  @media (max-width:520px){ .card{aspect-ratio:auto; height:340px} .progress{width:100%; margin-left:0} }
+  @media (prefers-reduced-motion: reduce){ .card{transition:none} .walk svg{animation:none; opacity:.9} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Digital Footprints</h1>
+  <p class="sub">Grade 7 Computer Science, Chapter 3. Fifteen keywords to flip and learn. Every card you open leaves a print on the trail below, just like your footprints online.</p>
+  <div class="walk" aria-hidden="true" id="walk"></div>
+</header>
+<main>
+  <div class="stage">
+    <button class="card" id="card" aria-describedby="status">
+      <span class="face front" id="front">
+        <span class="count" id="count"></span>
+        <span class="term" id="term"></span>
+        <span class="hint">Tap, or press Enter, to see the meaning</span>
+        <svg class="print" viewBox="0 0 40 60" aria-hidden="true"><use href="#foot"/></svg>
+      </span>
+      <span class="face back" id="back">
+        <span class="term-sm" id="termSm"></span>
+        <span class="def" id="def"></span>
+      </span>
+    </button>
+  </div>
+  <div class="controls">
+    <button class="ctl" id="prev">Previous</button>
+    <button class="ctl primary" id="flip">Flip card</button>
+    <button class="ctl" id="next">Next</button>
+    <button class="ctl" id="shuffle">Shuffle deck</button>
+    <span class="progress" id="progress" aria-hidden="true"></span>
+  </div>
+  <nav class="trail" id="trail" aria-label="Jump to a card"><span class="trail-label">Your trail: filled prints are cards you have opened</span></nav>
+  <p class="keys">Keyboard: <kbd>Enter</kbd> or <kbd>Space</kbd> flips the card, <kbd>←</kbd> <kbd>→</kbd> move between cards.</p>
+  <p class="sr" id="status" aria-live="polite"></p>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><g id="foot"><ellipse cx="20" cy="38" rx="11" ry="17"/><circle cx="9" cy="12" r="4"/><circle cx="16" cy="7" r="4.2"/><circle cx="24" cy="6.5" r="4"/><circle cx="31" cy="10" r="3.6"/><circle cx="35" cy="17" r="3"/></g></defs>
+</svg>
+<script>
+const CARDS = [
+  ["Active Digital Footprint","Information you choose to share online yourself, such as posting a picture, writing a comment or uploading a video."],
+  ["Algorithm","A set of step-by-step rules that a computer program follows. Apps use algorithms to decide which videos, songs or advertisements to show you next."],
+  ["Artificial Intelligence (AI)","The ability of computer programs to learn from data and make predictions. AI learns from your clicks, views and likes to guess what you may want to see."],
+  ["Backup","An extra copy of data that websites save to protect it from being lost. A deleted post may still exist in backups for years."],
+  ["Cyberbullying","Using digital devices or the internet to repeatedly hurt, threaten, embarrass or exclude someone."],
+  ["Digital Footprint","The record of all your online actions and activities, including the data you share and the information collected about you without your knowledge."],
+  ["Filter Bubble","A situation in which you see only what the algorithm wants you to see, which can limit your choices and points of view."],
+  ["Invisible Audience","People you did not expect or did not know were watching your posts, such as strangers, advertisers or hackers."],
+  ["Online Identity","Your digital personality, formed by everything you post, share, comment on or react to, including your username."],
+  ["Online Reputation","What other people think of you based on your digital footprint. Like a real-life reputation, it is built by your actions."],
+  ["Passive Digital Footprint","Information collected about you without you actively giving it, such as a website tracking how long you stayed on a page."],
+  ["Permanent","Lasting for a very long time or forever. Digital footprints are called permanent because shared content can remain even after you delete it."],
+  ["Personalisation","When websites and apps use AI to track your activity and suggest content or products you might like."],
+  ["Visible Audience","People you know and expect to see your posts, such as friends, cousins, classmates and teachers, who respond through likes, shares or comments."],
+  ["Wayback Machine","An online tool that saves older versions of websites so that they can be viewed later, even after the pages have changed."]
+];
+let order = CARDS.map((_,i)=>i), pos = 0, flipped = false;
+const seen = new Set();
+const $ = id => document.getElementById(id);
+const foot = '<svg viewBox="0 0 40 60" aria-hidden="true"><use href="#foot"/></svg>';
+
+// one orchestrated moment: a short walk of prints on load
+const walk = $('walk');
+for (let i=0;i<9;i++){ walk.insertAdjacentHTML('beforeend', foot); walk.lastChild.style.animationDelay = (i*0.12)+'s'; }
+
+const trail = $('trail');
+const trailBtns = order.map((_,i)=>{ const b=document.createElement('button'); b.innerHTML=foot; b.addEventListener('click',()=>go(i)); trail.appendChild(b); return b; });
+
+function render(){
+  const [t,d] = CARDS[order[pos]];
+  seen.add(order[pos]);
+  $('term').textContent = t; $('termSm').textContent = t; $('def').textContent = d;
+  $('count').textContent = `Card ${pos+1} of ${order.length}`;
+  $('progress').textContent = `Card ${pos+1} of ${order.length}, ${seen.size} opened`;
+  $('card').classList.toggle('flipped', flipped);
+  $('card').setAttribute('aria-label', flipped ? `${t}: ${d}. Press Enter to show the term.` : `${t}. Press Enter to show the meaning.`);
+  $('flip').textContent = flipped ? 'Show term' : 'Flip card';
+  trailBtns.forEach((b,i)=>{
+    b.classList.toggle('current', i===pos);
+    b.classList.toggle('seen', seen.has(order[i]));
+    b.setAttribute('aria-label', `Card ${i+1}: ${CARDS[order[i]][0]}${seen.has(order[i])?' (opened)':''}`);
+    b.setAttribute('aria-current', i===pos ? 'true' : 'false');
+  });
+  $('status').textContent = flipped ? `Meaning of ${t}: ${d}` : `Card ${pos+1} of ${order.length}: ${t}`;
+}
+function go(i){ pos = (i + order.length) % order.length; flipped = false; render(); }
+function flip(){ flipped = !flipped; render(); }
+$('card').addEventListener('click', flip);
+$('flip').addEventListener('click', flip);
+$('next').addEventListener('click', ()=>go(pos+1));
+$('prev').addEventListener('click', ()=>go(pos-1));
+$('shuffle').addEventListener('click', ()=>{
+  for (let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  go(0);
+});
+document.addEventListener('keydown', e=>{
+  if (e.key==='ArrowRight') { go(pos+1); }
+  else if (e.key==='ArrowLeft') { go(pos-1); }
+});
+render();
+</script>
+</body>
+</html>
